@@ -9,4 +9,9 @@ export class AuthController {
   register(@Body() body: { email: string; password: string; displayName: string }) {
     return this.authService.register(body.email, body.password, body.displayName);
   }
+
+  @Post('login')
+  login(@Body() body: { email: string; password: string }) {
+    return this.authService.login(body.email, body.password);
+  }
 }
