@@ -23,4 +23,14 @@ export class AuthController {
   me(@CurrentUser() user: AuthenticatedUser) {
     return user;
   }
+
+  @Post('refresh')
+  refresh(@Body() body: { refreshToken: string }) {
+    return this.authService.refresh(body.refreshToken);
+  }
+
+  @Post('logout')
+  logout(@Body() body: { refreshToken: string }) {
+    return this.authService.logout(body.refreshToken);
+  }
 }

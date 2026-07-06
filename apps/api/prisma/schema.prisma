@@ -33,6 +33,7 @@ model User {
   followers              Follow[]        @relation("Followers")
   participants           Participant[]
   messages               Message[]
+  refreshTOkens          RefreshToken[]
 
   @@map("users")
 }
@@ -141,4 +142,18 @@ model Attachment {
 
   @@index([messageId])
   @@map("attachments")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+  revokedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
 }
