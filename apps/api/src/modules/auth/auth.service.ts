@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, Injectable, OnModuleInit, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
@@ -6,12 +6,18 @@ import { createHash, randomBytes } from 'crypto';
 import { PrismaService } from '../../prisma/prisma.service';
 
 @Injectable()
-export class AuthService {
+export class AuthService implements OnModuleInit {
+  private dummyHash!: string;
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
     private readonly config: ConfigService,
   ) {}
+
+  async onModuleInit() {
+    this.dummyHash = await argon2.hash(randomBytes(32).toString('hex'));
+  }
 
   async register(email: string, password: string, displayName: string) {
     const existing = await this.prisma.user.findUnique({ where: { email } });
@@ -38,15 +44,13 @@ export class AuthService {
 
   async login(email: string, password: string) {
     const user = await this.prisma.user.findUnique({ where: { email } });
-    if (!user || user.deletedAt) {
+
+    const hashToVerify = user && !user.deletedAt ? user.passwordHash : this.dummyHash;
+    const passwordValid: boolean = await argon2.verify(password, hashToVerify);
+
+    if (!user || user.deletedAt || !passwordValid) {
       throw new UnauthorizedException('Invalid credentials');
     }
-
-    const passwordValid = await argon2.verify(user.passwordHash, password);
-    if (!passwordValid) {
-      throw new UnauthorizedException('Invalid credentials');
-    }
-
     return this.issueTokenPair(user.id, user.email);
   }
 
