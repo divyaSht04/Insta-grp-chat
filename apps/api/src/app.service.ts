@@ -13,7 +13,13 @@ export class AppService {
     return this.prisma.user.findMany();
   }
 
-  createUser(email: string) {
-    return this.prisma.user.create({ data: { email } });
+  createUser(email: string, passwordHash: string, displayName: string) {
+    return this.prisma.user.create({
+      data: {
+        email,
+        passwordHash,
+        profile: { create: { displayName } },
+      },
+    });
   }
 }

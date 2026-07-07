@@ -16,7 +16,7 @@ export class AppController {
   }
 
   @Post('users')
-  createUser(@Body() body: { email: string }) {
-    return this.appService.createUser(body.email);
+  createUser(@Body() body: { email: string; password: string; displayname: string }) {
+    return this.appService.createUser(body.email, body.password, body.displayname);
   }
 }
